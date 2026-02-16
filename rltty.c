@@ -664,7 +664,7 @@ rl_prep_terminal (int meta_flag)
 
   if (_rl_enable_bracketed_paste)
     {
-      fprintf (rl_outstream, BRACK_PASTE_INIT);
+      { const char *_bp = BRACK_PASTE_INIT; write(fileno(rl_outstream), _bp, strlen(_bp)); }
       nprep |= TPX_BRACKPASTE;
     }
 
@@ -691,13 +691,13 @@ rl_deprep_terminal (void)
 
   if (terminal_prepped & TPX_BRACKPASTE)
     {
-      fprintf (rl_outstream, BRACK_PASTE_FINI);
+      { const char *_bp = BRACK_PASTE_FINI; write(fileno(rl_outstream), _bp, strlen(_bp)); }
       /* Since the last character in BRACK_PASTE_FINI is \r */
       _rl_last_c_pos = 0;
       if (rl_eof_found && (RL_ISSTATE (RL_STATE_TIMEOUT) == 0))
- 	fprintf (rl_outstream, "\n");
+ 	{ char _nl = '\n'; write(fileno(rl_outstream), &_nl, 1); }
       else if (_rl_echoing_p == 0)
- 	fprintf (rl_outstream, "\n");
+ 	{ char _nl = '\n'; write(fileno(rl_outstream), &_nl, 1); }
     }
 
   if (_rl_enable_keypad)

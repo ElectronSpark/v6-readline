@@ -695,13 +695,16 @@ rl_reset_terminal (const char *terminal_name)
 void
 _rl_output_character_function (int c)
 {
-  putc (c, _rl_out_stream);
+  char ch = (char)c;
+  write (fileno (_rl_out_stream), &ch, 1);
 }
 #else /* !_MINIX */
 int
 _rl_output_character_function (int c)
 {
-  return putc (c, _rl_out_stream);
+  char ch = (char)c;
+  write (fileno (_rl_out_stream), &ch, 1);
+  return c;
 }
 #endif /* !_MINIX */
 
@@ -709,7 +712,7 @@ _rl_output_character_function (int c)
 void
 _rl_output_some_chars (const char *string, int count)
 {
-  fwrite (string, 1, count, _rl_out_stream);
+  write (fileno (_rl_out_stream), string, count);
 }
 
 /* Move the cursor back. */
@@ -725,7 +728,10 @@ _rl_backspace (int count)
   else
 #endif
     for (i = 0; i < count; i++)
-      putc ('\b', _rl_out_stream);
+      {
+        char ch = '\b';
+        write (fileno (_rl_out_stream), &ch, 1);
+      }
   return 0;
 }
 
@@ -737,7 +743,10 @@ rl_crlf (void)
   if (_rl_term_cr)
     tputs (_rl_term_cr, 1, _rl_output_character_function);
 #endif /* NEW_TTY_DRIVER || __MINT__ */
-  putc ('\n', _rl_out_stream);
+  {
+    char ch = '\n';
+    write (fileno (_rl_out_stream), &ch, 1);
+  }
   return 0;
 }
 

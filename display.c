@@ -1609,7 +1609,10 @@ putc_face (int c, int face, char *cur_face)
       *cur_face = face;
     }
   if (c != EOF)
-    putc (c, rl_outstream);
+    {
+      char ch = (char)c;
+      write (fileno (rl_outstream), &ch, 1);
+    }
 }
 
 static void
@@ -1832,7 +1835,7 @@ update_line (char *old, char *old_face, char *new, char *new_face, int current_l
 	    }
 	  else
 	    {
-	      putc (' ', rl_outstream);
+	      { char _sp = ' '; write(fileno(rl_outstream), &_sp, 1); }
 	      _rl_last_c_pos = 1;
 	      _rl_last_v_pos++;
 	      if (old[0] && new[0])
@@ -1848,7 +1851,7 @@ update_line (char *old, char *old_face, char *new, char *new_face, int current_l
 	  if (new[0])
 	    puts_face (new, new_face, 1);
 	  else
-	    putc (' ', rl_outstream);
+	    { char _sp = ' '; write(fileno(rl_outstream), &_sp, 1); }
 	  _rl_last_c_pos = 1;
 	  _rl_last_v_pos++;
 	  if (old[0] && new[0])
@@ -2875,7 +2878,7 @@ _rl_move_vert (int to)
   if ((delta = to - _rl_last_v_pos) > 0)
     {
       for (i = 0; i < delta; i++)
-	putc ('\n', rl_outstream);
+	{ char _nl = '\n'; write(fileno(rl_outstream), &_nl, 1); }
       _rl_cr ();
       _rl_last_c_pos = 0;
     }
@@ -2906,7 +2909,7 @@ rl_show_char (int c)
   int n = 1;
   if (META_CHAR (c) && (_rl_output_meta_chars == 0))
     {
-      fprintf (rl_outstream, "M-");
+      write(fileno(rl_outstream), "M-", 2);
       n += 2;
       c = UNMETA (c);
     }
@@ -2917,13 +2920,12 @@ rl_show_char (int c)
   if (CTRL_CHAR (c) || c == RUBOUT)
 #endif /* !DISPLAY_TABS */
     {
-      fprintf (rl_outstream, "C-");
+      write(fileno(rl_outstream), "C-", 2);
       n += 2;
       c = CTRL_CHAR (c) ? UNCTRL (c) : '?';
     }
 
-  putc (c, rl_outstream);
-  fflush (rl_outstream);
+  { char _ch = c; write(fileno(rl_outstream), &_ch, 1); }
   return n;
 }
 
@@ -3181,7 +3183,7 @@ _rl_erase_at_end_of_line (int l)
 
   _rl_backspace (l);
   for (i = 0; i < l; i++)
-    putc (' ', rl_outstream);
+    { char _sp = ' '; write(fileno(rl_outstream), &_sp, 1); }
   _rl_backspace (l);
   for (i = 0; i < l; i++)
     visible_line[--_rl_last_c_pos] = '\0';
@@ -3211,7 +3213,7 @@ space_to_eol (int count)
   register int i;
 
   for (i = 0; i < count; i++)
-    putc (' ', rl_outstream);
+    { char _sp = ' '; write(fileno(rl_outstream), &_sp, 1); }
 
   _rl_last_c_pos += count;
 }

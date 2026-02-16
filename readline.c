@@ -454,8 +454,7 @@ readline_internal_setup (void)
       if (rl_prompt && rl_already_prompted == 0)
 	{
 	  nprompt = _rl_strip_prompt (rl_prompt);
-	  fprintf (_rl_out_stream, "%s", nprompt);
-	  fflush (_rl_out_stream);
+	  { int _len = strlen(nprompt); write(fileno(_rl_out_stream), nprompt, _len); }
 	  xfree (nprompt);
 	}
     }
